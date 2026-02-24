@@ -1,4 +1,4 @@
-# psd-thumbnails-linux
+# PSD Thumbnails in Linux
 
 <img width="1052" height="1171" alt="image" src="https://github.com/user-attachments/assets/ef555f26-7a60-4271-90d8-ade25057afb1" />
 
