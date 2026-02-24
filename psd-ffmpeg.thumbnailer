@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=%BIN_PATH%
+Exec=%BIN_PATH% %s %u %o
+MimeType=image/vnd.adobe.photoshop;image/x-photoshop;application/x-photoshop;application/photoshop;application/psd;image/psd;

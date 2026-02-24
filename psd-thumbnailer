@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Thumbnailer API values from desktop environments:
+#   %s = desired size
+#   %u = file URI
+#   %o = output thumbnail path
+size="${1:?missing size}"
+uri="${2:?missing uri}"
+output="${3:?missing output}"
+
+decode_uri() {
+  python3 - "$1" <<'PY'
+import sys
+from urllib.parse import unquote, urlparse
+
+raw = sys.argv[1]
+if raw.startswith("file://"):
+    print(unquote(urlparse(raw).path))
+else:
+    print(raw)
+PY
+}
+
+input_path="$(decode_uri "$uri")"
+tmp_output="$(mktemp --suffix=.png)"
+
+cleanup() {
+  rm -f "$tmp_output"
+}
+trap cleanup EXIT
+
+# Extract first frame/layer render from PSD and scale within requested bounds.
+ffmpeg -v error -y -i "$input_path" -frames:v 1 \
+  -vf "scale='if(gt(iw,ih),min(${size},iw),-1)':'if(gt(ih,iw),min(${size},ih),-1)':flags=lanczos" \
+  "$tmp_output"
+
+mkdir -p "$(dirname "$output")"
+mv "$tmp_output" "$output"
